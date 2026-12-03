@@ -13,7 +13,11 @@ Windows may show *"Windows protected your PC"* because the app isn't code-signed
 3. **Steam → Settings → Voice → Voice Input Device:** choose *CABLE Output (VB-Audio Virtual Cable)* and turn *Voice Transmission Threshold* off.
 4. Add sounds, drag them onto the wheel, then in game hold **Mouse 4**, flick toward a sound and release (while holding your push-to-talk).
 
-## What's new in v0.1.3
+## What's new in v0.1.4
+
+- **Selection style** (Settings → Wheel): keep the **Cursor** style (a dot follows your mouse), or switch to **Highlight** — no dot; the slice in the direction you flick lights up and stays lit until you clearly move toward another one, so small drifts (like a bit up while flicking right) no longer land on the neighbouring slice. Moving back to the centre still cancels.
+
+## v0.1.3
 
 - **Preview in game** — with the wheel open, rest on a sound for a moment (2 s by default) and it plays in your headphones only; the game never hears it. It plays once per visit, stops when you move on, and gives the auto-cancel timer its full time back. Settings → Wheel → *Preview while choosing*.
 - **"Only sounds not on any wheel yet"** — a library filter that shows just the sounds you haven't placed. Drop one onto a slice and it leaves the list straight away.
