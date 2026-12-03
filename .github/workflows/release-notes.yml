@@ -1,0 +1,30 @@
+# Keeps a GitHub Release's text in sync with .github/release-notes.md.
+# Runs when that file changes on main. It only updates the release whose tag matches the
+# "## What's new in vX.Y.Z" heading, so notes written ahead of the next release are left alone
+# (the release workflow publishes them when that tag is pushed).
+name: Sync release notes
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/release-notes.md']
+  workflow_dispatch:
+
+permissions:
+  contents: write # needed to edit releases
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Update the matching release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(grep -m1 -oP "^## What's new in \Kv[0-9][0-9.]*" .github/release-notes.md || true)
+          if [ -z "$tag" ]; then echo "No 'What's new in vX' heading - nothing to do"; exit 0; fi
+          if ! gh release view "$tag" > /dev/null 2>&1; then echo "No release $tag yet - leaving it to the release workflow"; exit 0; fi
+          gh release edit "$tag" --notes-file .github/release-notes.md
+          echo "Updated the notes of $tag"

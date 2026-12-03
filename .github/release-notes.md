@@ -15,7 +15,7 @@ Windows may show *"Windows protected your PC"* because the app isn't code-signed
 
 ## What's new in v0.1.4
 
-- **Selection style** (Settings → Wheel): keep the **Cursor** style (a dot follows your mouse), or switch to **Highlight** — no dot; the slice in the direction you flick lights up and stays lit until you clearly move toward another one, so small drifts (like a bit up while flicking right) no longer land on the neighbouring slice. Moving back to the centre still cancels.
+- **Selection style** (Settings → Wheel): keep the **Cursor** style (a dot follows your mouse), or switch to **Highlight** — no dot; the slice in the direction you flick lights up and stays lit until you clearly move toward another one, so small drifts (like a bit up while flicking right) no longer land on the neighbouring slice. Moving back to the centre still cancels. Cursor stays the default, so pick Highlight in Settings → Wheel → Selection style to try it.
 
 ## v0.1.3
 
