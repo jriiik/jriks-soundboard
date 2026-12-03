@@ -120,7 +120,7 @@ public partial class OverlayWindow : Window
             ? Enumerable.Repeat(WheelSlotVisual.Empty, 8).ToList()
             : sample.Root.Slots.Select(s => new WheelSlotVisual(s.Label, s.Kind)).ToList();
         Wheel.HighlightedSlot = 1 % Math.Max(1, Wheel.Slots.Count);
-        Wheel.Stick = new System.Windows.Vector(0.62, -0.62);
+        Wheel.Stick = runtime.Settings.SelectionStyle == WheelSelectionStyle.Highlight ? null : new System.Windows.Vector(0.62, -0.62);
         Wheel.DeadzoneFraction = runtime.Settings.Deadzone / Math.Max(1, runtime.Settings.Radius);
         Wheel.TimeRemaining = runtime.Settings.AutoCancelEnabled ? 0.6 : null;
         Wheel.DwellProgress = 0;
@@ -253,7 +253,9 @@ public partial class OverlayWindow : Window
         }
         double radius = Math.Max(1, state.Radius);
         Wheel.HighlightedSlot = state.HoveredSlot;
-        Wheel.Stick = new System.Windows.Vector(state.StickX / radius, state.StickY / radius);
+        Wheel.Stick = runtime.Settings.SelectionStyle == WheelSelectionStyle.Highlight
+            ? null // highlight style: no dot, just the lit slice
+            : new System.Windows.Vector(state.StickX / radius, state.StickY / radius);
         Wheel.DeadzoneFraction = state.Deadzone / radius;
         Wheel.TimeRemaining = state.TimeRemainingFraction;
         // The centre ring fills while you rest: toward opening a folder, or toward a headphone preview.

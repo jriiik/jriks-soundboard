@@ -42,7 +42,8 @@ public sealed record WheelOptions(
     double Radius,
     bool RestartTimerOnHover = true,
     int CancelKey = 0,
-    TimeSpan? PreviewAfter = null)
+    TimeSpan? PreviewAfter = null,
+    bool StickySelection = false)
 {
     public static readonly WheelOptions Default = new(TimeSpan.FromSeconds(3), TimeSpan.FromMilliseconds(350), 60, 240);
 }
@@ -123,6 +124,7 @@ public sealed class WheelController
             lock (gate)
             {
                 options = value;
+                selector.Stickiness = value.StickySelection ? 0.3 : 0;
                 selector.Configure(value.Deadzone, value.Radius);
             }
         }

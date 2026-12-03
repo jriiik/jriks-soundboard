@@ -129,4 +129,39 @@ public class WheelSelectorTests
     {
         Assert.Equal(expected, WheelSelector.DescribeSlice(slice, count));
     }
+
+    [Fact]
+    public void Sticky_selection_ignores_a_small_drift()
+    {
+        var wheel = new WheelSelector(8, deadzone: 60, radius: 240) { Stickiness = 0.3 };
+        wheel.Begin();
+        wheel.AddDelta(300, 0);  // flick right
+        wheel.AddDelta(0, -120); // drift up: ~27 degrees off the centre of "right"
+
+        Assert.Equal(2, wheel.End());
+    }
+
+    [Fact]
+    public void Without_stickiness_the_same_drift_lands_on_the_neighbour()
+    {
+        var wheel = new WheelSelector(8, deadzone: 60, radius: 240);
+        wheel.Begin();
+        wheel.AddDelta(300, 0);
+        wheel.AddDelta(0, -120);
+
+        Assert.Equal(1, wheel.End()); // up-right: the cursor-style behaviour, unchanged
+    }
+
+    [Fact]
+    public void Sticky_selection_follows_a_clear_move_and_the_centre_still_cancels()
+    {
+        var wheel = new WheelSelector(8, deadzone: 60, radius: 240) { Stickiness = 0.3 };
+        wheel.Begin();
+        wheel.AddDelta(300, 0);
+        wheel.AddDelta(0, -300); // clearly up-right now (~51 degrees off "right")
+        Assert.Equal(1, wheel.GetState().SelectedSlice);
+
+        wheel.AddDelta(-170, 170); // back into the centre
+        Assert.Null(wheel.End());
+    }
 }

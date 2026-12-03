@@ -103,6 +103,7 @@ public partial class SettingsWindow : Window
             RestartOnHoverBox.IsChecked = S.RestartTimerOnHover;
             HoverPreviewBox.IsChecked = S.HoverPreviewEnabled;
             HoverPreviewSlider.Value = S.HoverPreviewSeconds;
+            (S.SelectionStyle == WheelSelectionStyle.Highlight ? StyleHighlight : StyleCursor).IsChecked = true;
             DeadzoneSlider.Value = S.Deadzone;
             RadiusSlider.Value = S.Radius;
             DwellSlider.Value = S.FolderDwellMs;
@@ -391,6 +392,17 @@ public partial class SettingsWindow : Window
         runtime.ApplySettings();
         UpdateTexts();
         ScheduleSave();
+    }
+
+    private void OnSelectionStyleChanged(object sender, RoutedEventArgs e)
+    {
+        if (populating)
+        {
+            return;
+        }
+        S.SelectionStyle = sender == StyleHighlight ? WheelSelectionStyle.Highlight : WheelSelectionStyle.Cursor;
+        runtime.ApplySettings();
+        runtime.SaveSettings();
     }
 
     private void OnResetFeel(object sender, RoutedEventArgs e)

@@ -25,6 +25,8 @@ public sealed class WheelSelector
     private double x;
     private double y;
     private bool active;
+    private double stickiness;
+    private int? selected;
 
     public WheelSelector(int sliceCount = 8, double deadzone = 60, double radius = 240)
     {
@@ -53,6 +55,17 @@ public sealed class WheelSelector
 
     public bool IsActive { get { lock (gate) return active; } }
 
+    /// <summary>
+    /// 0 = plain direction (cursor style). Above 0 the selected slice is "sticky" (highlight style):
+    /// it only changes once the direction is this fraction of a slice width past the slice's edge,
+    /// so a small drift while flicking doesn't land on the neighbouring slice.
+    /// </summary>
+    public double Stickiness
+    {
+        get { lock (gate) return stickiness; }
+        set { lock (gate) stickiness = Math.Clamp(value, 0, 0.45); }
+    }
+
     public void Configure(double newDeadzone, double newRadius)
     {
         if (newDeadzone < 0)
@@ -68,6 +81,7 @@ public sealed class WheelSelector
             deadzone = newDeadzone;
             radius = newRadius;
             ClampLocked();
+            UpdateSelectedLocked();
         }
     }
 
@@ -78,6 +92,7 @@ public sealed class WheelSelector
         {
             x = 0;
             y = 0;
+            selected = null;
             active = true;
         }
     }
@@ -94,6 +109,7 @@ public sealed class WheelSelector
             x += dx;
             y += dy;
             ClampLocked();
+            UpdateSelectedLocked();
         }
     }
 
@@ -102,7 +118,7 @@ public sealed class WheelSelector
     {
         lock (gate)
         {
-            int? result = active ? SelectedLocked() : null;
+            int? result = active ? selected : null;
             active = false;
             return result;
         }
@@ -118,7 +134,7 @@ public sealed class WheelSelector
     {
         lock (gate)
         {
-            return new WheelState(active, x, y, active ? SelectedLocked() : null, sliceCount, deadzone, radius);
+            return new WheelState(active, x, y, active ? selected : null, sliceCount, deadzone, radius);
         }
     }
 
@@ -154,10 +170,25 @@ public sealed class WheelSelector
         };
     }
 
-    private int? SelectedLocked()
+    private void UpdateSelectedLocked()
     {
-        double distance = Math.Sqrt(x * x + y * y);
-        return distance < deadzone ? null : SliceForVector(x, y, sliceCount);
+        if (Math.Sqrt(x * x + y * y) < deadzone)
+        {
+            selected = null; // back in the centre: nothing selected (release = cancel)
+            return;
+        }
+
+        int pointedAt = SliceForVector(x, y, sliceCount);
+        if (selected is int current && current != pointedAt && stickiness > 0)
+        {
+            double halfWidth = 180.0 / sliceCount;
+            double offCentre = Math.Abs(((AngleDegrees(x, y) - SliceCenterDegrees(current, sliceCount)) % 360 + 540) % 360 - 180);
+            if (offCentre <= halfWidth * (1 + 2 * stickiness))
+            {
+                return; // only drifted a little past the edge: keep the highlighted slice
+            }
+        }
+        selected = pointedAt;
     }
 
     private void ClampLocked()

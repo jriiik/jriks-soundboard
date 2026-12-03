@@ -17,6 +17,16 @@ public enum OverlayMode
     Off,
 }
 
+/// <summary>How the open wheel shows and picks the slice.</summary>
+public enum WheelSelectionStyle
+{
+    /// <summary>A dot follows the mouse; the slice under it is chosen (precise).</summary>
+    Cursor,
+
+    /// <summary>No dot; the slice in the flick direction lights up and stays lit until you clearly move to another (forgiving).</summary>
+    Highlight,
+}
+
 /// <summary>User preferences, saved as JSON in %APPDATA%\JriksSoundboard\settings.json.</summary>
 public sealed class AppSettings
 {
@@ -47,6 +57,7 @@ public sealed class AppSettings
     public bool RestartTimerOnHover { get; set; } = true;
     public bool HoverPreviewEnabled { get; set; } = true;
     public double HoverPreviewSeconds { get; set; } = 2.0;
+    public WheelSelectionStyle SelectionStyle { get; set; } = WheelSelectionStyle.Cursor;
     public int FolderDwellMs { get; set; } = 350;
     public double Deadzone { get; set; } = 60;
     public double Radius { get; set; } = 240;
@@ -82,7 +93,8 @@ public sealed class AppSettings
         Math.Max(Radius, Deadzone + 1),
         RestartTimerOnHover,
         CancelKey,
-        HoverPreviewEnabled ? TimeSpan.FromSeconds(Math.Max(0.25, HoverPreviewSeconds)) : null);
+        HoverPreviewEnabled ? TimeSpan.FromSeconds(Math.Max(0.25, HoverPreviewSeconds)) : null,
+        SelectionStyle == WheelSelectionStyle.Highlight);
 }
 
 public static class SettingsStore

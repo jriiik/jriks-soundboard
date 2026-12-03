@@ -150,7 +150,23 @@
             <TabItem Header="Wheel">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Style="{StaticResource TabBody}">
-                        <TextBlock Style="{StaticResource SectionTitle}" Text="Auto-cancel" />
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="Selection style" />
+                        <RadioButton x:Name="StyleCursor" GroupName="SelectionStyle" Checked="OnSelectionStyleChanged" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource OptionTitle}" Text="Cursor" />
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,2,0,0"
+                                           Text="A dot follows your mouse and the slice under it is chosen. Precise, but a small drift (e.g. a bit up while flicking right) can land on the neighbouring slice." />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="StyleHighlight" GroupName="SelectionStyle" Checked="OnSelectionStyleChanged" Margin="0,0,0,10">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource OptionTitle}" Text="Highlight" />
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,2,0,0"
+                                           Text="No dot. The slice in the direction you flick lights up and stays lit until you clearly move toward another one, so small drifts are ignored. Moving back to the centre still cancels." />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <TextBlock Style="{StaticResource SectionTitle}" Text="Auto-cancel" Margin="0,16,0,10" />
                         <CheckBox x:Name="AutoCancelBox" Checked="OnWheelOptionChanged" Unchecked="OnWheelOptionChanged"
                                   Content="Close the wheel by itself if I don't pick anything" />
                         <Grid x:Name="AutoCancelRow" Margin="30,10,0,0">
